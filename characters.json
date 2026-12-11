@@ -1,0 +1,9 @@
+[
+  {
+    "id": "npc_001",
+    "name": "NPC",
+    "description": "対局相手。初期版では基本的な手牌効率を参考に打牌する。",
+    "personality": "落ち着いた対局スタイル",
+    "ai": "simple"
+  }
+]

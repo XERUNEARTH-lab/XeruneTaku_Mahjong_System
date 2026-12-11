@@ -1,0 +1,74 @@
+* { box-sizing: border-box; }
+:root {
+  color-scheme: dark;
+  --felt: #176b43;
+  --felt-deep: #105334;
+  --cream: #f3ecd9;
+  --ink: #20251f;
+  --gold: #d9b66e;
+}
+body {
+  margin: 0; min-height: 100vh; background: #111a16; color: #f5f2e9;
+  font-family: system-ui, -apple-system, "Yu Gothic", Meiryo, sans-serif;
+}
+.game { width: min(1100px, 96vw); margin: 0 auto; padding: 22px 0 30px; }
+.topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.eyebrow { margin:0 0 4px; color:#b6c8bb; font-size:10px; letter-spacing:.18em; }
+h1 { margin:0; font-size:clamp(22px,4vw,32px); }
+button { font:inherit; cursor:pointer; }
+.subtle-button { color:#eee; background:#27372f; border:1px solid #52665a; padding:9px 14px; border-radius:8px; }
+.table { background:var(--felt); border:8px solid #654b2e; border-radius:18px; padding:18px; box-shadow:0 12px 35px #0008; }
+.panel { background:#0d5132; border:1px solid #39805b; border-radius:12px; padding:14px; }
+.player-heading { display:flex; align-items:center; gap:10px; }
+.avatar { width:38px; height:38px; display:grid; place-items:center; border-radius:50%; background:#e2c28a; color:#26372b; font-weight:800; }
+.self-avatar { background:#b7d7c0; }
+.player-heading strong, .player-heading small { display:block; }
+.player-heading small { color:#c5d7ca; font-size:11px; margin-top:3px; }
+.score { margin-left:auto; text-align:right; }
+.score strong { font-variant-numeric:tabular-nums; font-size:18px; }
+.tiles { display:flex; justify-content:center; gap:3px; flex-wrap:wrap; min-height:48px; }
+.hidden-hand { margin:12px 0 8px; }
+.back-tile { width:27px; height:38px; border:2px solid #d6c59e; border-radius:3px; background:repeating-linear-gradient(45deg,#a9874e,#a9874e 4px,#c4a66d 4px,#c4a66d 7px); box-shadow:1px 2px #092d1c; }
+.discard-heading, .hand-label { color:#dce9df; font-size:12px; margin:10px 0 7px; }
+.discards { min-height:76px; display:flex; align-content:flex-start; flex-wrap:wrap; gap:4px; padding:4px; background:#0c492d88; border-radius:6px; }
+.tile {
+  position:relative; width:37px; height:51px; border:1px solid #b5a98d; border-radius:3px;
+  background:linear-gradient(110deg,#fffdf3,#e8dfc9); color:#20251f;
+  box-shadow:0 3px 0 #a99b7c, 1px 4px 3px #092d1c; display:flex; align-items:center; justify-content:center;
+  font-family:"Yu Mincho",serif; font-size:21px; font-weight:700; user-select:none;
+}
+.tile.small { width:29px; height:39px; font-size:17px; }
+.tile.red { color:#b42d28; }
+.tile.green { color:#267b48; }
+.tile.blue { color:#315a9a; }
+.player-tiles { justify-content:center; align-items:flex-end; margin:10px 0 12px; gap:4px; }
+.player-tiles .tile { cursor:pointer; transition:transform .12s, outline .12s; }
+.player-tiles .tile:hover { transform:translateY(-5px); }
+.player-tiles .tile.selected { transform:translateY(-9px); outline:3px solid #f3ca65; }
+.player-tiles .tile.drawn { margin-left:9px; }
+.center-info { text-align:center; padding:14px 8px; }
+.round-info { display:flex; justify-content:center; gap:14px; color:#d9e8dc; font-size:12px; }
+.wall-count { margin:10px auto; display:flex; align-items:center; justify-content:center; gap:12px; }
+.wall-count small { color:#d1e2d6; }
+.wall-count strong { font-size:26px; color:#fff2c8; font-variant-numeric:tabular-nums; }
+.message { min-height:24px; margin:8px auto; max-width:700px; line-height:1.6; }
+.actions { min-height:40px; display:flex; justify-content:center; flex-wrap:wrap; gap:8px; }
+.actions button, .riichi-button {
+  border:0; border-radius:7px; padding:9px 16px; font-weight:700; color:#243027; background:#f0d28d;
+}
+.actions button.secondary { background:#d9e4d8; }
+.actions button:disabled, .riichi-button:disabled { opacity:.35; cursor:not-allowed; }
+.self-heading { margin-top:15px; }
+.controls { display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; }
+.riichi-button { background:#d9a5a1; }
+#hint { font-size:12px; color:#d7e5da; }
+footer { color:#aebdb3; font-size:11px; line-height:1.6; text-align:center; padding:12px; }
+@media (max-width:600px) {
+  .game { width:100%; padding:12px 0; }
+  .table { border-width:4px; border-radius:0; padding:9px; }
+  .panel { padding:9px; }
+  .tile { width:27px; height:40px; font-size:16px; }
+  .player-tiles { gap:2px; }
+  .tile.small { width:23px; height:32px; font-size:14px; }
+  .back-tile { width:18px; height:29px; }
+}

@@ -1,0 +1,191 @@
+(() => {
+  const $ = id => document.getElementById(id);
+  const state = {};
+  let selected = null;
+  let busy = false;
+
+  function startGame() {
+    state.wall = Mahjong.createWall();
+    state.hands = [state.wall.splice(0, 13), state.wall.splice(0, 13)];
+    state.discards = [[], []];
+    state.scores = [25000, 25000];
+    state.riichi = [false, false];
+    state.riichiSticks = 0;
+    state.turn = 0;
+    state.drawn = null;
+    state.over = false;
+    state.roundWind = "東";
+    state.seatWinds = ["東", "南"];
+    selected = null;
+    busy = false;
+    render();
+    setMessage("対局開始。あなたの番です。山から1枚ツモってください。");
+    drawTile();
+  }
+
+  function setMessage(message) { $("message").textContent = message; }
+  function drawTile() {
+    if (state.over || busy) return;
+    if (state.wall.length === 0) return endGame();
+    const tile = state.wall.pop();
+    state.hands[state.turn].push(tile);
+    state.drawn = tile;
+    render();
+    if (state.turn === 0) {
+      const yaku = Mahjong.hasYaku(state.hands[0], context(0));
+      if (Mahjong.isComplete(state.hands[0]) && yaku.length) {
+        setMessage(`ツモ！ ${yaku.join("・")} でアガれます。`);
+        showActions([{ label:"ツモアガリ", action:()=>win(0, true) }]);
+      } else if (state.riichi[0]) {
+        setMessage("リーチ中。引いた牌を自動で捨てます。");
+        selected = state.hands[0].length - 1;
+        render();
+        setTimeout(() => discardSelected(false), 350);
+      } else {
+        setMessage("ツモ。捨てる牌を選んでください。");
+        updateRiichiButton();
+      }
+    } else {
+      npcTurn();
+    }
+  }
+  function context(player) { return { riichi: state.riichi[player], seatWind: state.seatWinds[player], roundWind: state.roundWind }; }
+  function updateRiichiButton() {
+    const hand = state.hands[0];
+    const can = !state.riichi[0] && state.scores[0] >= 1000 && hand.length === 14 &&
+      selected !== null && Mahjong.isTenpai(hand.filter((__, j) => j !== selected));
+    $("riichi-button").disabled = !can || state.over;
+    const area = $("action-area");
+    area.innerHTML = "";
+    if (selected !== null && !state.riichi[0] && state.turn === 0 && !state.over) {
+      const b = document.createElement("button");
+      b.textContent = "選んだ牌を捨てる";
+      b.addEventListener("click", () => discardSelected(false));
+      area.appendChild(b);
+    }
+  }
+  function declareRiichi() {
+    if ($("riichi-button").disabled || selected === null) return;
+    state.riichi[0] = true; state.scores[0] -= 1000; state.riichiSticks++;
+    setMessage("リーチ！以後はツモ切りになります。");
+    discardSelected(true);
+  }
+  function discardSelected(isRiichi) {
+    if (selected === null) return;
+    const index = selected;
+    const hand = state.hands[0];
+    const discarded = hand.splice(index, 1)[0];
+    state.discards[0].push(discarded);
+    selected = null; state.drawn = null;
+    render();
+    const npcWaits = Mahjong.winningTiles(state.hands[1]);
+    if (npcWaits.some(t => t.id === discarded.id) && Mahjong.hasYaku([...state.hands[1], discarded], context(1)).length) {
+      state.ronHand = [...state.hands[1], discarded];
+      setMessage("NPCがロン！");
+      win(1, false); return;
+    }
+    state.turn = 1;
+    setMessage(isRiichi ? "リーチを宣言しました。NPCの番です。" : "NPCの番です。");
+    busy = true;
+    setTimeout(() => { busy = false; drawTile(); }, 450);
+  }
+  function selectTile(index) {
+    if (state.over || busy || state.turn !== 0 || state.riichi[0]) return;
+    selected = selected === index ? null : index;
+    render();
+  }
+  function discard(tile, forced = false) {
+    // 旧処理との互換用。通常の打牌は discardSelected() から行う。
+    if (forced && tile) {
+      selected = state.hands[0].indexOf(tile);
+      discardSelected(state.riichi[0]);
+    }
+  }
+  function npcTurn() {
+    const hand = state.hands[1];
+    const yaku = Mahjong.hasYaku(hand, context(1));
+    if (Mahjong.isComplete(hand) && yaku.length) { win(1, true); return; }
+    const index = Mahjong.shantenHintDiscard(hand);
+    const tile = hand.splice(index, 1)[0];
+    state.discards[1].push(tile);
+    state.drawn = null;
+    render();
+    const waits = Mahjong.winningTiles(state.hands[0]);
+    if (waits.some(t => t.id === tile.id) && Mahjong.hasYaku([...state.hands[0], tile], context(0)).length) {
+      setMessage("あなたはロンできます！");
+      state.ronHand = [...state.hands[0], tile];
+      showActions([{ label:"ロン", action:()=>win(0, false) }, { label:"見送る", action:nextPlayer }]);
+      return;
+    }
+    nextPlayer();
+  }
+  function nextPlayer() {
+    if (state.wall.length === 0) return endGame();
+    state.turn = 0;
+    setMessage("あなたの番です。");
+    drawTile();
+  }
+  function win(winner, tsumo) {
+    if (state.over) return;
+    state.over = true;
+    const loser = 1 - winner;
+    const winningHand = !tsumo && state.ronHand ? state.ronHand : state.hands[winner];
+    const yaku = Mahjong.hasYaku(winningHand, context(winner));
+    const basic = 2000 + yaku.length * 1000;
+    const gain = tsumo ? basic : basic * 2;
+    state.scores[winner] += gain + state.riichiSticks * 1000;
+    if (!tsumo) state.scores[loser] -= gain;
+    state.riichiSticks = 0;
+    render();
+    setMessage(`${winner === 0 ? "あなた" : "NPC"}の${tsumo ? "ツモ" : "ロン"}！ ${yaku.join("・") || "役なし"}。この局は終了です。`);
+    showActions([{ label:"もう一局", action:startGame }]);
+  }
+  function endGame() {
+    state.over = true;
+    render();
+    setMessage("流局！山の牌がなくなりました。今回は点数を動かさず終了します。");
+    showActions([{ label:"もう一局", action:startGame }]);
+  }
+  function showActions(actions) {
+    const area = $("action-area"); area.innerHTML = "";
+    actions.forEach((a, i) => {
+      const b = document.createElement("button");
+      b.textContent = a.label;
+      if (i) b.className = "secondary";
+      b.addEventListener("click", a.action);
+      area.appendChild(b);
+    });
+  }
+  function renderTiles(container, tiles, small = false, clickable = false) {
+    container.innerHTML = "";
+    tiles.forEach((tile, index) => {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = `tile ${Mahjong.color(tile)}${small ? " small" : ""}${clickable && selected === index ? " selected" : ""}${tile === state.drawn && clickable ? " drawn" : ""}`;
+      el.textContent = Mahjong.label(tile);
+      el.setAttribute("aria-label", Mahjong.label(tile));
+      if (clickable) el.addEventListener("click", () => selectTile(index));
+      else el.disabled = true;
+      container.appendChild(el);
+    });
+  }
+  function render() {
+    $("wall-count").textContent = state.wall.length;
+    $("player-score").textContent = state.scores[0].toLocaleString("ja-JP");
+    $("npc-score").textContent = state.scores[1].toLocaleString("ja-JP");
+    $("hand-count").textContent = `${state.hands[0].length}枚`;
+    $("npc-status").textContent = state.riichi[1] ? "リーチ中" : "対局中";
+    $("player-status").textContent = state.riichi[0] ? "リーチ中・ツモ切り" : "あなたの番";
+    $("npc-hand").innerHTML = "";
+    for (let i = 0; i < state.hands[1].length; i++) {
+      const back = document.createElement("span"); back.className = "back-tile"; $("npc-hand").appendChild(back);
+    }
+    renderTiles($("player-hand"), state.hands[0], false, !state.over && state.turn === 0 && !state.riichi[0]);
+    renderTiles($("player-discards"), state.discards[0], true);
+    renderTiles($("npc-discards"), state.discards[1], true);
+    updateRiichiButton();
+  }
+  $("riichi-button").addEventListener("click", declareRiichi);
+  $("new-game").addEventListener("click", startGame);
+  startGame();
+})();

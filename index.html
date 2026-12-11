@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NPCと二人麻雀</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">ONE ON ONE MAHJONG</p>
+        <h1>NPCと二人麻雀</h1>
+      </div>
+      <button id="new-game" class="subtle-button">最初から</button>
+    </header>
+
+    <section class="table">
+      <section class="opponent panel">
+        <div class="player-heading">
+          <div class="avatar">N</div>
+          <div><strong id="npc-name">NPC</strong><small id="npc-status">考え中…</small></div>
+          <div class="score"><small>持ち点</small><strong id="npc-score">25,000</strong></div>
+        </div>
+        <div id="npc-hand" class="tiles hidden-hand" aria-label="NPCの手牌"></div>
+        <div class="discard-heading">NPCの捨て牌</div>
+        <div id="npc-discards" class="discards"></div>
+      </section>
+
+      <section class="center-info">
+        <div class="round-info"><span id="round-label">東一局</span><span>二人麻雀・簡易ルール</span></div>
+        <div class="wall-count"><small>山に残っている牌</small><strong id="wall-count">110</strong></div>
+        <p id="message" class="message" aria-live="polite">「新しい局」を押して対局を始めよう。</p>
+        <div id="action-area" class="actions"></div>
+      </section>
+
+      <section class="player panel">
+        <div class="discard-heading">あなたの捨て牌</div>
+        <div id="player-discards" class="discards"></div>
+        <div class="player-heading self-heading">
+          <div class="avatar self-avatar">YOU</div>
+          <div><strong>あなた</strong><small id="player-status">あなたの番</small></div>
+          <div class="score"><small>持ち点</small><strong id="player-score">25,000</strong></div>
+        </div>
+        <div class="hand-label">あなたの手牌 <span id="hand-count">13枚</span></div>
+        <div id="player-hand" class="tiles player-tiles"></div>
+        <div class="controls">
+          <button id="riichi-button" class="riichi-button" disabled>リーチ</button>
+          <span id="hint">牌を選んで捨ててください。</span>
+        </div>
+      </section>
+    </section>
+
+    <footer>
+      <p>初期版：リーチ・タンヤオ・役牌／チー・ポン・カン・ドラなし</p>
+      <p>二人対戦用に簡略化したルールです。一般的な四人打ちリーチ麻雀とは一部異なります。</p>
+    </footer>
+  </main>
+  <script src="mahjong.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
