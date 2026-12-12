@@ -31,11 +31,11 @@
     if (state.wall.length === 0) return endGame();
     const tile = state.wall.pop();
        state.hands[state.turn].push(tile);
+    // ツモ牌を記録
     state.drawn = tile;
 
     // ツモ後に手牌を自動整列
     Mahjong.sortHand(state.hands[state.turn]);
-    state.drawn = tile;
     render();
     if (state.turn === 0) {
       const yaku = Mahjong.hasYaku(state.hands[0], context(0));
@@ -77,27 +77,57 @@
     setMessage("リーチ！以後はツモ切りになります。");
     discardSelected(true);
   }
+  
   function discardSelected(isRiichi) {
     if (selected === null) return;
-        const hand = state.hands[0];
 
-    // 選択した牌を正しく取得して捨てる
+    const hand = state.hands[0];
+
+    // 選択した牌を捨てる
     const index = selected;
     const discarded = hand.splice(index, 1)[0];
 
+    if (!discarded) return;
+
     // 打牌後に手牌を整列
     Mahjong.sortHand(hand);
-    const hand = state.hands[0];
-    const discarded = hand.splice(index, 1)[0];
+
     state.discards[0].push(discarded);
-    selected = null; state.drawn = null;
+    selected = null;
+    state.drawn = null;
+
     render();
+
     const npcWaits = Mahjong.winningTiles(state.hands[1]);
-    if (npcWaits.some(t => t.id === discarded.id) && Mahjong.hasYaku([...state.hands[1], discarded], context(1)).length) {
+
+    if (
+      npcWaits.some(t => t.id === discarded.id) &&
+      Mahjong.hasYaku(
+        [...state.hands[1], discarded],
+        context(1)
+      ).length
+    ) {
       state.ronHand = [...state.hands[1], discarded];
       setMessage("NPCがロン！");
-      win(1, false); return;
+      win(1, false);
+      return;
     }
+
+    state.turn = 1;
+
+    setMessage(
+      isRiichi
+        ? "リーチを宣言しました。NPCの番です。"
+        : "NPCの番です。"
+    );
+
+    busy = true;
+    setTimeout(() => {
+      busy = false;
+      drawTile();
+    }, 450);
+  }
+
     state.turn = 1;
     setMessage(isRiichi ? "リーチを宣言しました。NPCの番です。" : "NPCの番です。");
     busy = true;
