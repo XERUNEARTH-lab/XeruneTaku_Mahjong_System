@@ -1,3 +1,4 @@
+￼
 /* 麻雀の牌・手牌判定。ブラウザだけで動く簡易版。 */
 (() => {
   const SUITS = ["m", "p", "s"];
@@ -26,6 +27,37 @@
   function color(tile) {
     if (tile.kind === "honor") return ["白", "發", "中"].includes(tile.honor) ? "red" : "";
     return tile.suit === "m" ? "red" : tile.suit === "s" ? "green" : "blue";
+  }
+
+  // 手牌を萬子→筒子→索子→字牌の順に並べ替える
+  function sortHand(hand) {
+    const suitOrder = { m: 0, p: 1, s: 2 };
+    const honorOrder = {
+      "東": 0,
+      "南": 1,
+      "西": 2,
+      "北": 3,
+      "白": 4,
+      "發": 5,
+      "中": 6
+    };
+
+    hand.sort((a, b) => {
+      if (a.kind === "honor" && b.kind === "honor") {
+        return honorOrder[a.honor] - honorOrder[b.honor];
+      }
+
+      if (a.kind === "honor") return 1;
+      if (b.kind === "honor") return -1;
+
+      if (suitOrder[a.suit] !== suitOrder[b.suit]) {
+        return suitOrder[a.suit] - suitOrder[b.suit];
+      }
+
+      return a.n - b.n;
+    });
+
+    return hand;
   }
   function key(tile) { return tile.id; }
   function counts(hand) {
@@ -111,5 +143,17 @@
     }
     return best;
   }
-  window.Mahjong = { createWall, shuffle, label, color, isComplete, isTenpai, winningTiles, hasYaku, shantenHintDiscard, counts };
+window.Mahjong = {
+  createWall,
+  shuffle,
+  label,
+  color,
+  sortHand,
+  isComplete,
+  isTenpai,
+  winningTiles,
+  hasYaku,
+  shantenHintDiscard,
+  counts
+};
 })();
