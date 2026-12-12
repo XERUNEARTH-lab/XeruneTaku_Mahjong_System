@@ -1,5 +1,5 @@
 (() => {
-  const $ = id => document.getElementById(id);
+  const $ =　 id => document.getElementById(id);
   const state = {};
   let selected = null;
   let busy = false;
