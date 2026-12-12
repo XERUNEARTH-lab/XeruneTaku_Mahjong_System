@@ -30,7 +30,7 @@
     if (state.over || busy) return;
     if (state.wall.length === 0) return endGame();
     const tile = state.wall.pop();
-       state.hands[state.turn].push(tile);
+    state.hands[state.turn].push(tile);
     // ツモ牌を記録
     state.drawn = tile;
 
@@ -44,7 +44,7 @@
         showActions([{ label:"ツモアガリ", action:()=>win(0, true) }]);
       } else if (state.riichi[0]) {
         setMessage("リーチ中。引いた牌を自動で捨てます。");
-                // ソート後のツモ牌の位置を取得
+        // ソート後のツモ牌の位置を取得
         selected = state.hands[0].indexOf(state.drawn);
         render();
         setTimeout(() => discardSelected(false), 350);
