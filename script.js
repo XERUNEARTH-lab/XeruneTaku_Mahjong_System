@@ -1,5 +1,5 @@
 (() => {
-  const $ =　 id => document.getElementById(id);
+  const $ = id => document.getElementById(id);
   const state = {};
   let selected = null;
   let busy = false;
@@ -128,11 +128,6 @@
     }, 450);
   }
 
-    state.turn = 1;
-    setMessage(isRiichi ? "リーチを宣言しました。NPCの番です。" : "NPCの番です。");
-    busy = true;
-    setTimeout(() => { busy = false; drawTile(); }, 450);
-  }
   function selectTile(index) {
     if (state.over || busy || state.turn !== 0 || state.riichi[0]) return;
     selected = selected === index ? null : index;
