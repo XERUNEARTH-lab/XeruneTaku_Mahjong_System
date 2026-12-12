@@ -7,6 +7,8 @@
   function startGame() {
     state.wall = Mahjong.createWall();
     state.hands = [state.wall.splice(0, 13), state.wall.splice(0, 13)];
+    Mahjong.sortHand(state.hands[0]);
+    Mahjong.sortHand(state.hands[1]);
     state.discards = [[], []];
     state.scores = [25000, 25000];
     state.riichi = [false, false];
@@ -28,7 +30,11 @@
     if (state.over || busy) return;
     if (state.wall.length === 0) return endGame();
     const tile = state.wall.pop();
-    state.hands[state.turn].push(tile);
+       state.hands[state.turn].push(tile);
+    state.drawn = tile;
+
+    // ツモ後に手牌を自動整列
+    Mahjong.sortHand(state.hands[state.turn]);
     state.drawn = tile;
     render();
     if (state.turn === 0) {
@@ -38,7 +44,8 @@
         showActions([{ label:"ツモアガリ", action:()=>win(0, true) }]);
       } else if (state.riichi[0]) {
         setMessage("リーチ中。引いた牌を自動で捨てます。");
-        selected = state.hands[0].length - 1;
+                // ソート後のツモ牌の位置を取得
+        selected = state.hands[0].indexOf(state.drawn);
         render();
         setTimeout(() => discardSelected(false), 350);
       } else {
@@ -72,7 +79,14 @@
   }
   function discardSelected(isRiichi) {
     if (selected === null) return;
+        const hand = state.hands[0];
+
+    // 選択した牌を正しく取得して捨てる
     const index = selected;
+    const discarded = hand.splice(index, 1)[0];
+
+    // 打牌後に手牌を整列
+    Mahjong.sortHand(hand);
     const hand = state.hands[0];
     const discarded = hand.splice(index, 1)[0];
     state.discards[0].push(discarded);
@@ -107,6 +121,7 @@
     if (Mahjong.isComplete(hand) && yaku.length) { win(1, true); return; }
     const index = Mahjong.shantenHintDiscard(hand);
     const tile = hand.splice(index, 1)[0];
+    Mahjong.sortHand(hand);
     state.discards[1].push(tile);
     state.drawn = null;
     render();
