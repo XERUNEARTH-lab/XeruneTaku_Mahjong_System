@@ -74,5 +74,5 @@ footer { color:#aebdb3; font-size:11px; line-height:1.6; text-align:center; padd
 }
 /* ツモ牌だけ少し右に離す */
 .tile.drawn {
-  margin-left: 14px;
+  margin-right: 14px;
 }
