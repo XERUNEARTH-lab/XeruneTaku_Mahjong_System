@@ -28,36 +28,41 @@
     return tile.suit === "m" ? "red" : tile.suit === "s" ? "green" : "blue";
   }
 
-  // 手牌を萬子→筒子→索子→字牌の順に並べ替える
-  function sortHand(hand) {
-    const suitOrder = { m: 0, p: 1, s: 2 };
-    const honorOrder = {
-      "東": 0,
-      "南": 1,
-      "西": 2,
-      "北": 3,
-      "白": 4,
-      "發": 5,
-      "中": 6
-    };
+  function sortHand(hand, keepLast = null) {
+  const suitOrder = { m: 0, p: 1, s: 2 };
+  const honorOrder = {
+    "東": 0, "南": 1, "西": 2, "北": 3,
+    "白": 4, "發": 5, "中": 6
+  };
 
-    hand.sort((a, b) => {
-      if (a.kind === "honor" && b.kind === "honor") {
-        return honorOrder[a.honor] - honorOrder[b.honor];
-      }
-
-      if (a.kind === "honor") return 1;
-      if (b.kind === "honor") return -1;
-
-      if (suitOrder[a.suit] !== suitOrder[b.suit]) {
-        return suitOrder[a.suit] - suitOrder[b.suit];
-      }
-
-      return a.n - b.n;
-    });
-
-    return hand;
+  // 指定された牌を一時的に手牌から取り除く
+  if (keepLast) {
+    const index = hand.indexOf(keepLast);
+    if (index !== -1) {
+      hand.splice(index, 1);
+    }
   }
+
+  // 残りの牌を自動ソート
+  hand.sort((a, b) => {
+    if (a.kind === "honor" && b.kind === "honor") {
+      return honorOrder[a.honor] - honorOrder[b.honor];
+    }
+    if (a.kind === "honor") return 1;
+    if (b.kind === "honor") return -1;
+    if (suitOrder[a.suit] !== suitOrder[b.suit]) {
+      return suitOrder[a.suit] - suitOrder[b.suit];
+    }
+    return a.n - b.n;
+  });
+
+  // 指定された牌を一番右に戻す
+  if (keepLast) {
+    hand.push(keepLast);
+  }
+
+  return hand;
+}
   function key(tile) { return tile.id; }
   function counts(hand) {
     const c = new Map();
