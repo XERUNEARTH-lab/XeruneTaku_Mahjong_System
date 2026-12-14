@@ -22,8 +22,27 @@ function showNpcSpeech(lines, rate = 1) {
 
   const line = candidates[Math.floor(Math.random() * candidates.length)];
 
-  $("npc-speech").textContent = line;
-  lastNpcLine = line;
+  const bubble = $("npc-speech");
+bubble.textContent = line;
+
+const colors = npcCharacter.speechColor || {};
+
+bubble.style.setProperty(
+  "--speech-bg",
+  colors.background || "#fff"
+);
+
+bubble.style.setProperty(
+  "--speech-text",
+  colors.text || "#333"
+);
+
+bubble.style.setProperty(
+  "--speech-border",
+  colors.border || "#111"
+);
+
+lastNpcLine = line;
 }
 
 function npcSpeak(type, rate = 1) {
