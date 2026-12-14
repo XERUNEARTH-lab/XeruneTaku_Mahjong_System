@@ -1,9 +1,31 @@
 [
   {
+  "npcs": [
+    {
     "id": "npc_001",
     "name": "NPC",
     "description": "対局相手。初期版では基本的な手牌効率を参考に打牌する。",
     "personality": "落ち着いた対局スタイル",
     "ai": "simple"
-  }
-]
+    }
+    {
+      "id": "npc_a",
+      "name": "NPC A",
+      "icon": "N",
+      "personality": "丁寧",
+      "speechRate": 0.25,
+      "greetings": [
+        "よろしくお願いします。",
+        "お手柔らかに。"
+      ],
+      "drawLines": [
+        "ふむ……。",
+        "これは悩みますね。"
+      ],
+      "discardLines": [
+        "これでどうでしょう。",
+        "一枚、切ります。"
+      ]
+    }
+  ]
+}
