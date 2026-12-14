@@ -35,7 +35,7 @@
     state.drawn = tile;
 
     // ツモ後に手牌を自動整列
-    Mahjong.sortHand(state.hands[state.turn]);
+   Mahjong.sortHand(state.hands[state.turn], tile);
     render();
     if (state.turn === 0) {
       const yaku = Mahjong.hasYaku(state.hands[0], context(0));
