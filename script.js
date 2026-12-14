@@ -196,25 +196,100 @@ function npcSpeak(type, rate = 1) {
     }
   }
   function npcTurn() {
-    const hand = state.hands[1];
-    const yaku = Mahjong.hasYaku(hand, context(1));
-    if (Mahjong.isComplete(hand) && yaku.length) { win(1, true); return; }
-    const index = Mahjong.shantenHintDiscard(hand);
-    const tile = hand.splice(index, 1)[0];
-    Mahjong.sortHand(hand);
-    state.discards[1].push(tile);
-    state.drawn = null;
-    render();
-    npcSpeak("discardLines", npcCharacter?.speechRate ?? 0.25);
-    const waits = Mahjong.winningTiles(state.hands[0]);
-    if (waits.some(t => t.id === tile.id) && Mahjong.hasYaku([...state.hands[0], tile], context(0)).length) {
-      setMessage("あなたはロンできます！");
-      state.ronHand = [...state.hands[0], tile];
-      showActions([{ label:"ロン", action:()=>win(0, false) }, { label:"見送る", action:nextPlayer }]);
-      return;
-    }
-    nextPlayer();
+  const hand = state.hands[1];
+
+  // まずNPCのツモアガリを判定
+  const yaku = Mahjong.hasYaku(hand, context(1));
+
+  if (Mahjong.isComplete(hand) && yaku.length) {
+    win(1, true);
+    return;
   }
+
+  let index;
+  let willRiichi = false;
+
+  // すでにリーチしている場合はツモ切り
+  if (state.riichi[1]) {
+    index = hand.indexOf(state.drawn);
+
+    if (index < 0) {
+      index = Mahjong.shantenHintDiscard(hand);
+    }
+  } else {
+    // リーチ可能な捨て牌を探す
+    const riichiCandidates = [];
+
+    for (let i = 0; i < hand.length; i++) {
+      const remainingHand = hand.filter((_, j) => j !== i);
+
+      if (Mahjong.isTenpai(remainingHand)) {
+        riichiCandidates.push(i);
+      }
+    }
+
+    // テンパイかつ1000点以上あればリーチ
+    if (riichiCandidates.length > 0 && state.scores[1] >= 1000) {
+      index = riichiCandidates[
+        Math.floor(Math.random() * riichiCandidates.length)
+      ];
+
+      willRiichi = true;
+    } else {
+      // リーチできない場合は通常のAI打牌
+      index = Mahjong.shantenHintDiscard(hand);
+    }
+  }
+
+  // リーチ宣言
+  if (willRiichi) {
+    state.riichi[1] = true;
+    state.scores[1] -= 1000;
+    state.riichiSticks++;
+
+    npcSpeak("riichiLines");
+
+    setMessage("NPCがリーチ！気をつけて！");
+  }
+
+  // 牌を捨てる
+  const tile = hand.splice(index, 1)[0];
+
+  Mahjong.sortHand(hand);
+
+  state.discards[1].push(tile);
+
+  if (!willRiichi) {
+    npcSpeak("discardLines", npcCharacter?.speechRate ?? 0.25);
+  }
+
+  state.drawn = null;
+  render();
+
+  // プレイヤーのロン判定
+  const waits = Mahjong.winningTiles(state.hands[0]);
+
+  if (
+    waits.some(t => t.id === tile.id) &&
+    Mahjong.hasYaku(
+      [...state.hands[0], tile],
+      context(0)
+    ).length
+  ) {
+    setMessage("あなたはロンできます！");
+
+    state.ronHand = [...state.hands[0], tile];
+
+    showActions([
+      { label:"ロン", action:()=>win(0, false) },
+      { label:"見送る", action:nextPlayer }
+    ]);
+
+    return;
+  }
+
+  nextPlayer();
+}
   function nextPlayer() {
     if (state.wall.length === 0) return endGame();
     state.turn = 0;
