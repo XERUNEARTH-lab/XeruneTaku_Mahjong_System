@@ -36,6 +36,7 @@
 
     // ツモ後に手牌を自動整列
    Mahjong.sortHand(state.hands[state.turn], tile);
+    console.log("ツモ牌:", Mahjong.label(tile), "手牌の最後:", Mahjong.label(state.hands[state.turn].at(-1)));
     render();
     if (state.turn === 0) {
       const yaku = Mahjong.hasYaku(state.hands[0], context(0));
