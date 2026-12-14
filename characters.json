@@ -10,7 +10,7 @@
       "speechRate": 0.25,
       "drawSpeechRate": 0.25,
       "speechColor": {
-      "background": "#FFF0D9",
+      "background": "#E8E3FF",
       "text": "#563A25",
       "border": "#B98B55"
       },
