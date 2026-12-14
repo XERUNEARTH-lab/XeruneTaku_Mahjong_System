@@ -28,14 +28,14 @@
     return tile.suit === "m" ? "red" : tile.suit === "s" ? "green" : "blue";
   }
 
-  function sortHand(hand, keepLast = null) {
+function sortHand(hand, keepLast = null) {
   const suitOrder = { m: 0, p: 1, s: 2 };
   const honorOrder = {
     "東": 0, "南": 1, "西": 2, "北": 3,
     "白": 4, "發": 5, "中": 6
   };
 
-  // 指定された牌を一時的に手牌から取り除く
+  // ツモ牌を一時的に取り除く
   if (keepLast) {
     const index = hand.indexOf(keepLast);
     if (index !== -1) {
@@ -43,20 +43,22 @@
     }
   }
 
-  // 残りの牌を自動ソート
+  // 残りの手牌をソート
   hand.sort((a, b) => {
     if (a.kind === "honor" && b.kind === "honor") {
       return honorOrder[a.honor] - honorOrder[b.honor];
     }
     if (a.kind === "honor") return 1;
     if (b.kind === "honor") return -1;
+
     if (suitOrder[a.suit] !== suitOrder[b.suit]) {
       return suitOrder[a.suit] - suitOrder[b.suit];
     }
+
     return a.n - b.n;
   });
 
-  // 指定された牌を一番右に戻す
+  // ツモ牌を一番右に戻す
   if (keepLast) {
     hand.push(keepLast);
   }
