@@ -370,7 +370,9 @@ $("new-game").addEventListener("click", startGame);
 // NPCデータを読み込んでから対局開始
 async function initializeGame() {
   try {
-    const response = await fetch("characters.json");
+    const response = await fetch("characters.json", {
+  cache: "no-store"
+});
 
     if (!response.ok) {
       throw new Error("characters.jsonを読み込めませんでした");
