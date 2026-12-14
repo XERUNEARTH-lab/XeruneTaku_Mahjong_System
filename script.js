@@ -3,6 +3,35 @@
   const state = {};
   let selected = null;
   let busy = false;
+  
+  // NPCのセリフ関連
+let npcCharacter = null;
+let lastNpcLine = "";
+
+function showNpcSpeech(lines, rate = 1) {
+  if (!lines || lines.length === 0) return;
+  if (Math.random() > rate) return;
+
+  // 直前と同じセリフを避ける
+  let candidates = lines.filter(line => line !== lastNpcLine);
+
+  // セリフが1種類しかない場合は再利用する
+  if (candidates.length === 0) {
+    candidates = lines;
+  }
+
+  const line = candidates[Math.floor(Math.random() * candidates.length)];
+
+  $("npc-speech").textContent = line;
+  lastNpcLine = line;
+}
+
+function npcSpeak(type, rate = 1) {
+  if (!npcCharacter) return;
+
+  const lines = npcCharacter[type];
+  showNpcSpeech(lines, rate);
+}
 
   function startGame() {
     state.wall = Mahjong.createWall();
@@ -21,6 +50,7 @@
     selected = null;
     busy = false;
     render();
+    npcSpeak("greetings");
     setMessage("対局開始。あなたの番です。山から1枚ツモってください。");
     drawTile();
   }
@@ -38,6 +68,11 @@
    Mahjong.sortHand(state.hands[state.turn], tile);
     console.log("ツモ牌:", Mahjong.label(tile), "手牌の最後:", Mahjong.label(state.hands[state.turn].at(-1)));
     render();
+    
+    if (state.turn === 1) {
+  npcSpeak("drawLines", npcCharacter?.drawSpeechRate ?? 0.25);
+}
+    
     if (state.turn === 0) {
       const yaku = Mahjong.hasYaku(state.hands[0], context(0));
       if (Mahjong.isComplete(state.hands[0]) && yaku.length) {
@@ -151,6 +186,7 @@
     state.discards[1].push(tile);
     state.drawn = null;
     render();
+    npcSpeak("discardLines", npcCharacter?.speechRate ?? 0.25);
     const waits = Mahjong.winningTiles(state.hands[0]);
     if (waits.some(t => t.id === tile.id) && Mahjong.hasYaku([...state.hands[0], tile], context(0)).length) {
       setMessage("あなたはロンできます！");
@@ -178,12 +214,20 @@
     if (!tsumo) state.scores[loser] -= gain;
     state.riichiSticks = 0;
     render();
+    
+    if (winner === 1) {
+  npcSpeak("winLines");
+} else {
+  npcSpeak("loseLines");
+}
+    
     setMessage(`${winner === 0 ? "あなた" : "NPC"}の${tsumo ? "ツモ" : "ロン"}！ ${yaku.join("・") || "役なし"}。この局は終了です。`);
     showActions([{ label:"もう一局", action:startGame }]);
   }
   function endGame() {
     state.over = true;
     render();
+    npcSpeak("drawEndLines");
     setMessage("流局！山の牌がなくなりました。今回は点数を動かさず終了します。");
     showActions([{ label:"もう一局", action:startGame }]);
   }
