@@ -72,3 +72,39 @@ footer { color:#aebdb3; font-size:11px; line-height:1.6; text-align:center; padd
   .tile.small { width:23px; height:32px; font-size:14px; }
   .back-tile { width:18px; height:29px; }
 }
+/* NPCのセリフ吹き出し */
+.npc-speech {
+  position: relative;
+  margin-left: 20px;
+  padding: 12px 16px;
+  max-width: 280px;
+  min-width: 130px;
+  background: #fff;
+  color: #333;
+  border: 3px solid #111;
+  border-radius: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* 吹き出しの左側のしっぽ */
+.npc-speech::before {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: 24px;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-right: 15px solid #111;
+}
+
+.npc-speech::after {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 25px;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  border-right: 12px solid #fff;
+}
