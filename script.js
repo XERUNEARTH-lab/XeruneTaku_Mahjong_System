@@ -270,7 +270,44 @@ function npcSpeak(type, rate = 1) {
     renderTiles($("npc-discards"), state.discards[1], true);
     updateRiichiButton();
   }
-  $("riichi-button").addEventListener("click", declareRiichi);
-  $("new-game").addEventListener("click", startGame);
+$("riichi-button").addEventListener("click", declareRiichi);
+$("new-game").addEventListener("click", startGame);
+
+// NPCデータを読み込んでから対局開始
+async function initializeGame() {
+  try {
+    const response = await fetch("characters.json");
+
+    if (!response.ok) {
+      throw new Error("characters.jsonを読み込めませんでした");
+    }
+
+    const data = await response.json();
+
+    npcCharacter = data.npcs[0];
+
+    if (npcCharacter) {
+      $("npc-name").textContent = npcCharacter.name;
+      if (npcCharacter.icon) {
+        $("npc-speech").textContent = "よろしくお願いします！";
+      }
+    }
+  } catch (error) {
+    console.error("NPCデータ読み込みエラー:", error);
+
+    // データを読み込めなかった場合の仮設定
+    npcCharacter = {
+      greetings: ["よろしくお願いします。"],
+      drawLines: ["ふむ……。"],
+      discardLines: ["これでどうでしょう。"],
+      winLines: ["ありがとうございました。"],
+      loseLines: ["お見事です。"],
+      drawEndLines: ["流局ですね。"]
+    };
+  }
+
   startGame();
+}
+
+initializeGame();
 })();
