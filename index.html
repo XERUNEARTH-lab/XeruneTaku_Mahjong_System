@@ -18,11 +18,24 @@
 
     <section class="table">
       <section class="opponent panel">
-        <div class="player-heading">
-          <div class="avatar">N</div>
-          <div><strong id="npc-name">NPC</strong><small id="npc-status">考え中…</small></div>
-          <div class="score"><small>持ち点</small><strong id="npc-score">25,000</strong></div>
-        </div>
+      <div class="player-heading">
+       <div class="avatar">N</div>
+
+     <div>
+      <strong id="npc-name">NPC</strong>
+      <small id="npc-status">考え中…</small>
+     </div>
+
+  <!-- NPCのセリフ -->
+  <div id="npc-speech" class="npc-speech" aria-live="polite">
+    よろしくお願いします！
+  </div>
+
+  <div class="score">
+    <small>持ち点</small>
+    <strong id="npc-score">25,000</strong>
+  </div>
+</div>
         <div id="npc-hand" class="tiles hidden-hand" aria-label="NPCの手牌"></div>
         <div class="discard-heading">NPCの捨て牌</div>
         <div id="npc-discards" class="discards"></div>
