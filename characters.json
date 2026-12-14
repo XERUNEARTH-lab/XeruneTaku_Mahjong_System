@@ -8,7 +8,7 @@
       "personality": "落ち着いた対局スタイル",
       "ai": "simple",
       "speechRate": 0.25,
-      "drawSpeechRate": 0.1,
+      "drawSpeechRate": 0.25,
       "greetings": [
         "よろしくお願いします。",
         "お手柔らかに。",
