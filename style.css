@@ -71,7 +71,6 @@ footer { color:#aebdb3; font-size:11px; line-height:1.6; text-align:center; padd
   .player-tiles { gap:2px; }
   .tile.small { width:23px; height:32px; font-size:14px; }
   .back-tile { width:18px; height:29px; }
-}
 /* NPCのセリフ吹き出し */
 .npc-speech {
   position: relative;
