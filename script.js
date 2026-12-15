@@ -59,6 +59,7 @@ function npcSpeak(type, rate = 1) {
     Mahjong.sortHand(state.hands[0]);
     Mahjong.sortHand(state.hands[1]);
     state.discards = [[], []];
+    state.melds = [[], []];
     state.scores = [25000, 25000];
     state.riichi = [false, false];
     state.riichiSticks = 0;
@@ -94,9 +95,16 @@ function npcSpeak(type, rate = 1) {
 }
     
     if (state.turn === 0) {
-      const yaku = Mahjong.hasYaku(state.hands[0], context(0));
+      const yaku = Mahjong.hasYaku(
+  state.hands[0],
+  context(0),
+  state.melds[0]
+);
 
-      if (Mahjong.isComplete(state.hands[0]) && yaku.length) {
+if (
+  Mahjong.isComplete(state.hands[0], state.melds[0].length) &&
+  yaku.length
+) {
         setMessage(`ツモ！ ${yaku.join("・")} でアガれます。`);
         showActions([{ label:"ツモアガリ", action:()=>win(0, true) }]);
 
@@ -116,17 +124,25 @@ function npcSpeak(type, rate = 1) {
   function context(player) { return { riichi: state.riichi[player], seatWind: state.seatWinds[player], roundWind: state.roundWind }; }
   function updateRiichiButton() {
     const hand = state.hands[0];
-    const can = !state.riichi[0] && state.scores[0] >= 1000 && hand.length === 14 &&
-      selected !== null && Mahjong.isTenpai(hand.filter((__, j) => j !== selected));
+    const can = !state.riichi[0] &&
+  state.melds[0].length === 0 &&
+  state.scores[0] >= 1000 &&
+  hand.length === 14 &&
+  selected !== null &&
+  Mahjong.isTenpai(hand.filter((__, j) => j !== selected));
     $("riichi-button").disabled = !can || state.over;
 const area = $("action-area");
 
 // ツモアガリ可能なら、アクションボタンを消さない
 if (
   state.turn === 0 &&
-  state.hands[0].length === 14 &&
-  Mahjong.isComplete(state.hands[0]) &&
-  Mahjong.hasYaku(state.hands[0], context(0)).length > 0
+  state.hands[0].length === 14 - state.melds[0].length * 3 &&
+  Mahjong.isComplete(state.hands[0], state.melds[0].length) &&
+  Mahjong.hasYaku(
+    state.hands[0],
+    context(0),
+    state.melds[0]
+  ).length > 0
 ) {
   return;
 }
@@ -222,6 +238,169 @@ function selectTile(index) {
       discardSelected(state.riichi[0]);
     }
   }
+  // 指定された牌をポンできるか判定
+function canPon(tile) {
+  if (state.riichi[0]) return false;
+
+  const count = state.hands[0].filter(
+    t => t.id === tile.id
+  ).length;
+
+  return count >= 2;
+}
+
+
+// ポンするか、次のプレイヤーに進むかを判断
+function offerPonOrNext(tile) {
+  if (canPon(tile)) {
+    setMessage(
+      `${Mahjong.label(tile)}をポンできます！`
+    );
+
+    showActions([
+      {
+        label: "ポン",
+        action: () => callPon(tile)
+      },
+      {
+        label: "見送る",
+        action: nextPlayer
+      }
+    ]);
+
+    return;
+  }
+
+  nextPlayer();
+}
+
+
+// ポンを成立させる
+function callPon(tile) {
+  if (!canPon(tile)) return;
+
+  const hand = state.hands[0];
+
+  // 手牌から同じ牌を2枚取り除く
+  const calledTiles = [];
+
+  for (let i = hand.length - 1; i >= 0; i--) {
+    if (hand[i].id === tile.id) {
+      calledTiles.push(hand.splice(i, 1)[0]);
+
+      if (calledTiles.length === 2) break;
+    }
+  }
+
+  if (calledTiles.length !== 2) return;
+
+  // NPCの捨て牌から鳴いた牌を取り除く
+  const npcDiscards = state.discards[1];
+  const discardIndex = npcDiscards.lastIndexOf(tile);
+
+  if (discardIndex === -1) return;
+
+  function callPon(tile) {
+  if (!canPon(tile)) return;
+
+  const hand = state.hands[0];
+  const npcDiscards = state.discards[1];
+
+  // NPCの最後の捨て牌が対象の牌か確認
+  const discardIndex = npcDiscards.lastIndexOf(tile);
+
+  if (discardIndex === -1) return;
+
+  // 手牌から同じ牌を2枚取り除く
+  const calledTiles = [];
+
+  for (let i = hand.length - 1; i >= 0; i--) {
+    if (hand[i].id === tile.id) {
+      calledTiles.push(hand.splice(i, 1)[0]);
+
+      if (calledTiles.length === 2) break;
+    }
+  }
+
+  if (calledTiles.length !== 2) return;
+
+  // NPCの捨て牌から鳴いた牌を取り除く
+  const calledTile = npcDiscards.splice(discardIndex, 1)[0];
+
+  // 副露として記録
+  state.melds[0].push({
+    type: "pon",
+    tiles: [...calledTiles, calledTile],
+    from: 1,
+    calledTile: calledTile
+  });
+
+  // ポン後はツモをせず、すぐ打牌する
+  state.turn = 0;
+  state.drawn = null;
+  selected = null;
+
+  setMessage(
+    `ポン！ ${Mahjong.label(tile)}を鳴きました。続けて1枚捨ててください。`
+  );
+
+  render();
+}
+
+  // ポン後はツモをせず、すぐ打牌する
+  state.turn = 0;
+  state.drawn = null;
+  selected = null;
+
+  setMessage(
+    `ポン！ ${Mahjong.label(tile)}を鳴きました。続けて1枚捨ててください。`
+  );
+function renderMelds() {
+  const handArea = $("player-hand");
+
+  let area = $("player-melds");
+
+  // 副露表示欄がなければ作成
+  if (!area) {
+    area = document.createElement("div");
+    area.id = "player-melds";
+
+    area.style.display = "flex";
+    area.style.gap = "8px";
+    area.style.marginBottom = "8px";
+    area.style.flexWrap = "wrap";
+
+    handArea.parentNode.insertBefore(area, handArea);
+  }
+
+  area.innerHTML = "";
+
+  for (const meld of state.melds[0]) {
+    const group = document.createElement("div");
+
+    group.style.display = "flex";
+    group.style.gap = "2px";
+    group.style.alignItems = "center";
+
+    meld.tiles.forEach((tile, index) => {
+      const el = document.createElement("span");
+
+      el.className = `tile small ${Mahjong.color(tile)}`;
+      el.textContent = Mahjong.label(tile);
+
+      // 鳴いた牌を枠で区別
+      if (index === 2) {
+        el.style.border = "2px solid #d49b32";
+      }
+
+      group.appendChild(el);
+    });
+
+    area.appendChild(group);
+  }
+}
+  render();
+}
   function npcTurn() {
   const hand = state.hands[1];
 
@@ -294,28 +473,31 @@ function selectTile(index) {
   render();
 
   // プレイヤーのロン判定
-  const waits = Mahjong.winningTiles(state.hands[0]);
+  const waits = Mahjong.winningTiles(
+  state.hands[0],
+  state.melds[0].length
+);
 
-  if (
-    waits.some(t => t.id === tile.id) &&
-    Mahjong.hasYaku(
-      [...state.hands[0], tile],
-      context(0)
-    ).length
-  ) {
+if (
+  waits.some(t => t.id === tile.id) &&
+  Mahjong.hasYaku(
+    [...state.hands[0], tile],
+    context(0),
+    state.melds[0]
+  ).length
+) {
     setMessage("あなたはロンできます！");
 
     state.ronHand = [...state.hands[0], tile];
 
     showActions([
-      { label:"ロン", action:()=>win(0, false) },
-      { label:"見送る", action:nextPlayer }
-    ]);
-
+  { label:"ロン", action:()=>win(0, false) },
+  { label:"見送る", action:()=>offerPonOrNext(tile) }
+]);
     return;
   }
 
-  nextPlayer();
+offerPonOrNext(tile);
 }
   function nextPlayer() {
     if (state.wall.length === 0) return endGame();
@@ -328,7 +510,11 @@ function selectTile(index) {
     state.over = true;
     const loser = 1 - winner;
     const winningHand = !tsumo && state.ronHand ? state.ronHand : state.hands[winner];
-    const yaku = Mahjong.hasYaku(winningHand, context(winner));
+    const yaku = Mahjong.hasYaku(
+  winningHand,
+  context(winner),
+  state.melds[winner]
+);
     const basic = 2000 + yaku.length * 1000;
     const gain = tsumo ? basic : basic * 2;
     state.scores[winner] += gain + state.riichiSticks * 1000;
@@ -387,6 +573,7 @@ function selectTile(index) {
       const back = document.createElement("span"); back.className = "back-tile"; $("npc-hand").appendChild(back);
     }
 renderTiles($("player-hand"), state.hands[0], false, !state.over && state.turn === 0);
+    renderMelds();
     renderTiles($("player-discards"), state.discards[0], true);
     renderTiles($("npc-discards"), state.discards[1], true);
     updateRiichiButton();
