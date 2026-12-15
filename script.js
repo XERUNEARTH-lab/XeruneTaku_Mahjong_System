@@ -95,18 +95,20 @@ function npcSpeak(type, rate = 1) {
     
     if (state.turn === 0) {
       const yaku = Mahjong.hasYaku(state.hands[0], context(0));
+
       if (Mahjong.isComplete(state.hands[0]) && yaku.length) {
         setMessage(`ツモ！ ${yaku.join("・")} でアガれます。`);
         showActions([{ label:"ツモアガリ", action:()=>win(0, true) }]);
-} else if (state.riichi[0]) {
-  setMessage("リーチ中。ツモ牌を選んで捨ててください。");
-  updateRiichiButton();
-} else {
-        setTimeout(() => discardSelected(false), 350);
+
+      } else if (state.riichi[0]) {
+        setMessage("リーチ中。ツモ牌を選んで捨ててください。");
+        updateRiichiButton();
+
       } else {
         setMessage("ツモ。捨てる牌を選んでください。");
         updateRiichiButton();
       }
+
     } else {
       npcTurn();
     }
