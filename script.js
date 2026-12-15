@@ -181,6 +181,9 @@ function npcSpeak(type, rate = 1) {
       busy = false;
       drawTile();
     }, 450);
+    
+    $("npc-speech").textContent = "";
+    $("npc-speech").style.display = "none";
   }
 
   function selectTile(index) {
