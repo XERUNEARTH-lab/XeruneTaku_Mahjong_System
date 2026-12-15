@@ -71,17 +71,30 @@ function sortHand(hand, keepLast = null) {
     for (const t of hand) c.set(key(t), (c.get(key(t)) || 0) + 1);
     return c;
   }
-  function isComplete(hand) {
-    if (hand.length !== 14) return false;
+
+  function isComplete(hand, meldCount = 0) {
+    // 副露の数に応じて必要な手牌枚数を調整
+    const expectedLength = 14 - meldCount * 3;
+    if (hand.length !== expectedLength) return false;
+
     const c = counts(hand);
+
     for (const [pair, amount] of c) {
       if (amount < 2) continue;
+
       c.set(pair, amount - 2);
-      if (meldsComplete(c, 4)) { c.set(pair, amount); return true; }
+
+      if (meldsComplete(c, 4 - meldCount)) {
+        c.set(pair, amount);
+        return true;
+      }
+
       c.set(pair, amount);
     }
+
     return false;
   }
+
   function meldsComplete(c, left) {
     let first = null;
     for (const [k, v] of c) if (v > 0) { first = k; break; }
@@ -111,14 +124,25 @@ function sortHand(hand, keepLast = null) {
     if (HONORS.includes(k)) return { kind: "honor", honor: k };
     return null;
   }
-  function isTenpai(hand13) {
-    if (hand13.length !== 13) return false;
-    for (const t of allUniqueTiles()) if (isComplete([...hand13, t])) return true;
+
+  function isTenpai(hand, meldCount = 0) {
+    const expectedLength = 13 - meldCount * 3;
+    if (hand.length !== expectedLength) return false;
+
+    for (const t of allUniqueTiles()) {
+      if (isComplete([...hand, t], meldCount)) return true;
+    }
+
     return false;
   }
-  function winningTiles(hand13) {
-    return allUniqueTiles().filter(t => isComplete([...hand13, t]));
+
+ 
+  function winningTiles(hand, meldCount = 0) {
+    return allUniqueTiles().filter(t =>
+      isComplete([...hand, t], meldCount)
+    );
   }
+
   function allUniqueTiles() {
     const a = [];
     for (const s of SUITS) for (let n = 1; n <= 9; n++) a.push({ id:`${s}${n}`, suit:s, n, kind:"number" });
