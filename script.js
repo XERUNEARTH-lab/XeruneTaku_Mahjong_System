@@ -22,8 +22,8 @@ function showNpcSpeech(lines, rate = 1) {
 
   const line = candidates[Math.floor(Math.random() * candidates.length)];
 
-  const bubble = $("npc-speech");
-  bubble.style.display = "";
+ const bubble = $("npc-speech");
+bubble.style.display = "block";
 bubble.textContent = line;
 
 const colors = npcCharacter.speechColor || {};
