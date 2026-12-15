@@ -149,16 +149,40 @@ function sortHand(hand, keepLast = null) {
     for (const h of HONORS) a.push({ id:h, honor:h, kind:"honor" });
     return a;
   }
-  function hasYaku(hand14, context) {
-    const yaku = [];
-    if (context.riichi) yaku.push("リーチ");
-    const tanyao = hand14.every(t => t.kind === "number" && t.n >= 2 && t.n <= 8);
-    if (tanyao) yaku.push("タンヤオ");
-    const c = counts(hand14);
-    const valueHonors = ["白", "發", "中", context.seatWind, context.roundWind];
-    for (const h of new Set(valueHonors)) if ((c.get(h) || 0) >= 3) yaku.push(`役牌（${h}）`);
-    return yaku;
+function hasYaku(hand14, context, melds = []) {
+  const yaku = [];
+
+  if (context.riichi) yaku.push("リーチ");
+
+  // 手牌と副露を合わせて役を判定
+  const allTiles = [
+    ...hand14,
+    ...melds.flatMap(meld => meld.tiles || [])
+  ];
+
+  // タンヤオ
+  const tanyao = allTiles.every(
+    t => t.kind === "number" && t.n >= 2 && t.n <= 8
+  );
+
+  if (tanyao) yaku.push("タンヤオ");
+
+  // 役牌
+  const c = counts(allTiles);
+  const valueHonors = [
+    "白", "發", "中",
+    context.seatWind,
+    context.roundWind
+  ];
+
+  for (const h of new Set(valueHonors)) {
+    if ((c.get(h) || 0) >= 3) {
+      yaku.push(`役牌（${h}）`);
+    }
   }
+
+  return yaku;
+}
   function shantenHintDiscard(hand14) {
     // 簡易AI用：打牌後テンパイなら最優先、次に受け入れ枚数の多い牌を残す。
     let best = 0, bestScore = -1;
