@@ -238,169 +238,132 @@ function selectTile(index) {
       discardSelected(state.riichi[0]);
     }
   }
+
   // 指定された牌をポンできるか判定
-function canPon(tile) {
-  if (state.riichi[0]) return false;
+  function canPon(tile) {
+    if (state.over || state.riichi[0]) return false;
 
-  const count = state.hands[0].filter(
-    t => t.id === tile.id
-  ).length;
+    const count = state.hands[0].filter(
+      t => t.id === tile.id
+    ).length;
 
-  return count >= 2;
-}
-
-
-// ポンするか、次のプレイヤーに進むかを判断
-function offerPonOrNext(tile) {
-  if (canPon(tile)) {
-    setMessage(
-      `${Mahjong.label(tile)}をポンできます！`
-    );
-
-    showActions([
-      {
-        label: "ポン",
-        action: () => callPon(tile)
-      },
-      {
-        label: "見送る",
-        action: nextPlayer
-      }
-    ]);
-
-    return;
+    return count >= 2;
   }
 
-  nextPlayer();
-}
+  // ポンするか、次のプレイヤーに進むかを判断
+  function offerPonOrNext(tile) {
+    if (canPon(tile)) {
+      setMessage(
+        `${Mahjong.label(tile)}をポンできます！`
+      );
 
+      showActions([
+        {
+          label: "ポン",
+          action: () => callPon(tile)
+        },
+        {
+          label: "見送る",
+          action: nextPlayer
+        }
+      ]);
 
-// ポンを成立させる
-function callPon(tile) {
-  if (!canPon(tile)) return;
-
-  const hand = state.hands[0];
-
-  // 手牌から同じ牌を2枚取り除く
-  const calledTiles = [];
-
-  for (let i = hand.length - 1; i >= 0; i--) {
-    if (hand[i].id === tile.id) {
-      calledTiles.push(hand.splice(i, 1)[0]);
-
-      if (calledTiles.length === 2) break;
+      return;
     }
+
+    nextPlayer();
   }
 
-  if (calledTiles.length !== 2) return;
-
-  // NPCの捨て牌から鳴いた牌を取り除く
-  const npcDiscards = state.discards[1];
-  const discardIndex = npcDiscards.lastIndexOf(tile);
-
-  if (discardIndex === -1) return;
-
+  // ポンを成立させる
   function callPon(tile) {
-  if (!canPon(tile)) return;
+    if (!canPon(tile)) return;
 
-  const hand = state.hands[0];
-  const npcDiscards = state.discards[1];
+    const hand = state.hands[0];
+    const npcDiscards = state.discards[1];
 
-  // NPCの最後の捨て牌が対象の牌か確認
-  const discardIndex = npcDiscards.lastIndexOf(tile);
+    // NPCの捨て牌が存在するか先に確認
+    const discardIndex = npcDiscards.lastIndexOf(tile);
+    if (discardIndex === -1) return;
 
-  if (discardIndex === -1) return;
+    // 手牌から同じ牌を2枚取り除く
+    const calledTiles = [];
 
-  // 手牌から同じ牌を2枚取り除く
-  const calledTiles = [];
+    for (let i = hand.length - 1; i >= 0; i--) {
+      if (hand[i].id === tile.id) {
+        calledTiles.push(hand.splice(i, 1)[0]);
 
-  for (let i = hand.length - 1; i >= 0; i--) {
-    if (hand[i].id === tile.id) {
-      calledTiles.push(hand.splice(i, 1)[0]);
-
-      if (calledTiles.length === 2) break;
-    }
-  }
-
-  if (calledTiles.length !== 2) return;
-
-  // NPCの捨て牌から鳴いた牌を取り除く
-  const calledTile = npcDiscards.splice(discardIndex, 1)[0];
-
-  // 副露として記録
-  state.melds[0].push({
-    type: "pon",
-    tiles: [...calledTiles, calledTile],
-    from: 1,
-    calledTile: calledTile
-  });
-
-  // ポン後はツモをせず、すぐ打牌する
-  state.turn = 0;
-  state.drawn = null;
-  selected = null;
-
-  setMessage(
-    `ポン！ ${Mahjong.label(tile)}を鳴きました。続けて1枚捨ててください。`
-  );
-
-  render();
-}
-
-  // ポン後はツモをせず、すぐ打牌する
-  state.turn = 0;
-  state.drawn = null;
-  selected = null;
-
-  setMessage(
-    `ポン！ ${Mahjong.label(tile)}を鳴きました。続けて1枚捨ててください。`
-  );
-function renderMelds() {
-  const handArea = $("player-hand");
-
-  let area = $("player-melds");
-
-  // 副露表示欄がなければ作成
-  if (!area) {
-    area = document.createElement("div");
-    area.id = "player-melds";
-
-    area.style.display = "flex";
-    area.style.gap = "8px";
-    area.style.marginBottom = "8px";
-    area.style.flexWrap = "wrap";
-
-    handArea.parentNode.insertBefore(area, handArea);
-  }
-
-  area.innerHTML = "";
-
-  for (const meld of state.melds[0]) {
-    const group = document.createElement("div");
-
-    group.style.display = "flex";
-    group.style.gap = "2px";
-    group.style.alignItems = "center";
-
-    meld.tiles.forEach((tile, index) => {
-      const el = document.createElement("span");
-
-      el.className = `tile small ${Mahjong.color(tile)}`;
-      el.textContent = Mahjong.label(tile);
-
-      // 鳴いた牌を枠で区別
-      if (index === 2) {
-        el.style.border = "2px solid #d49b32";
+        if (calledTiles.length === 2) break;
       }
+    }
 
-      group.appendChild(el);
+    if (calledTiles.length !== 2) return;
+
+    // NPCの捨て牌から鳴いた牌を取り除く
+    const calledTile = npcDiscards.splice(discardIndex, 1)[0];
+
+    // 副露として記録
+    state.melds[0].push({
+      type: "pon",
+      tiles: [...calledTiles, calledTile],
+      from: 1,
+      calledTile: calledTile
     });
 
-    area.appendChild(group);
+    // ポン後はツモをせず、すぐ打牌する
+    state.turn = 0;
+    state.drawn = null;
+    selected = null;
+
+    setMessage(
+      `ポン！ ${Mahjong.label(tile)}を鳴きました。続けて1枚捨ててください。`
+    );
+
+    render();
   }
-}
-  render();
-}
+
+  // 副露を画面に表示
+  function renderMelds() {
+    const handArea = $("player-hand");
+    let area = $("player-melds");
+
+    if (!area) {
+      area = document.createElement("div");
+      area.id = "player-melds";
+      area.style.display = "flex";
+      area.style.gap = "8px";
+      area.style.marginBottom = "8px";
+      area.style.flexWrap = "wrap";
+
+      handArea.parentNode.insertBefore(area, handArea);
+    }
+
+    area.innerHTML = "";
+
+    for (const meld of state.melds[0]) {
+      const group = document.createElement("div");
+
+      group.style.display = "flex";
+      group.style.gap = "2px";
+      group.style.alignItems = "center";
+
+      meld.tiles.forEach((tile, index) => {
+        const el = document.createElement("span");
+
+        el.className = `tile small ${Mahjong.color(tile)}`;
+        el.textContent = Mahjong.label(tile);
+
+        // 鳴いた牌を枠で区別
+        if (index === 2) {
+          el.style.border = "2px solid #d49b32";
+        }
+
+        group.appendChild(el);
+      });
+
+      area.appendChild(group);
+    }
+  }
+
   function npcTurn() {
   const hand = state.hands[1];
 
