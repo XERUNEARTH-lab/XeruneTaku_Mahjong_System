@@ -119,8 +119,20 @@ function npcSpeak(type, rate = 1) {
     const can = !state.riichi[0] && state.scores[0] >= 1000 && hand.length === 14 &&
       selected !== null && Mahjong.isTenpai(hand.filter((__, j) => j !== selected));
     $("riichi-button").disabled = !can || state.over;
-    const area = $("action-area");
-    area.innerHTML = "";
+const area = $("action-area");
+
+// ツモアガリ可能なら、アクションボタンを消さない
+if (
+  state.turn === 0 &&
+  state.hands[0].length === 14 &&
+  Mahjong.isComplete(state.hands[0]) &&
+  Mahjong.hasYaku(state.hands[0], context(0)).length > 0
+) {
+  return;
+}
+
+area.innerHTML = "";
+
 if (
   selected !== null &&
   state.turn === 0 &&
