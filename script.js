@@ -202,8 +202,7 @@ function selectTile(index) {
   selected = selected === index ? null : index;
   render();
 }
-}
-  }
+
   function discard(tile, forced = false) {
     // 旧処理との互換用。通常の打牌は discardSelected() から行う。
     if (forced && tile) {
