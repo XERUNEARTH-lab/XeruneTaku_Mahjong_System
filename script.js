@@ -98,11 +98,10 @@ function npcSpeak(type, rate = 1) {
       if (Mahjong.isComplete(state.hands[0]) && yaku.length) {
         setMessage(`ツモ！ ${yaku.join("・")} でアガれます。`);
         showActions([{ label:"ツモアガリ", action:()=>win(0, true) }]);
-      } else if (state.riichi[0]) {
-        setMessage("リーチ中。引いた牌を自動で捨てます。");
-        // ソート後のツモ牌の位置を取得
-        selected = state.hands[0].indexOf(state.drawn);
-        render();
+} else if (state.riichi[0]) {
+  setMessage("リーチ中。ツモ牌を選んで捨ててください。");
+  updateRiichiButton();
+} else {
         setTimeout(() => discardSelected(false), 350);
       } else {
         setMessage("ツモ。捨てる牌を選んでください。");
@@ -120,7 +119,12 @@ function npcSpeak(type, rate = 1) {
     $("riichi-button").disabled = !can || state.over;
     const area = $("action-area");
     area.innerHTML = "";
-    if (selected !== null && !state.riichi[0] && state.turn === 0 && !state.over) {
+if (
+  selected !== null &&
+  state.turn === 0 &&
+  !state.over &&
+  (!state.riichi[0] || state.hands[0][selected] === state.drawn)
+) {
       const b = document.createElement("button");
       b.textContent = "選んだ牌を捨てる";
       b.addEventListener("click", () => discardSelected(false));
@@ -187,10 +191,16 @@ function npcSpeak(type, rate = 1) {
     $("npc-speech").style.display = "none";
   }
 
-  function selectTile(index) {
-    if (state.over || busy || state.turn !== 0 || state.riichi[0]) return;
-    selected = selected === index ? null : index;
-    render();
+function selectTile(index) {
+  if (state.over || busy || state.turn !== 0) return;
+
+  // リーチ中はツモ牌以外を選択できない
+  if (state.riichi[0] && state.hands[0][index] !== state.drawn) return;
+
+  selected = selected === index ? null : index;
+  render();
+}
+}
   }
   function discard(tile, forced = false) {
     // 旧処理との互換用。通常の打牌は discardSelected() から行う。
@@ -358,12 +368,12 @@ function npcSpeak(type, rate = 1) {
     $("npc-score").textContent = state.scores[1].toLocaleString("ja-JP");
     $("hand-count").textContent = `${state.hands[0].length}枚`;
     $("npc-status").textContent = state.riichi[1] ? "リーチ中" : "対局中";
-    $("player-status").textContent = state.riichi[0] ? "リーチ中・ツモ切り" : "あなたの番";
+   $("player-status").textContent = state.riichi[0] ? "リーチ中・手動打牌" : "あなたの番";
     $("npc-hand").innerHTML = "";
     for (let i = 0; i < state.hands[1].length; i++) {
       const back = document.createElement("span"); back.className = "back-tile"; $("npc-hand").appendChild(back);
     }
-    renderTiles($("player-hand"), state.hands[0], false, !state.over && state.turn === 0 && !state.riichi[0]);
+renderTiles($("player-hand"), state.hands[0], false, !state.over && state.turn === 0);
     renderTiles($("player-discards"), state.discards[0], true);
     renderTiles($("npc-discards"), state.discards[1], true);
     updateRiichiButton();
