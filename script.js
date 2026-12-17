@@ -588,7 +588,8 @@ function selectTile(index) {
       state.over ||
       state.riichi[0] ||
       state.drawn === null ||
-      state.rinshanTiles.length === 0
+      state.kanCount >= 4 ||
+      state.wall.length === 0
     ) return false;
 
     return state.melds[0].some(meld =>
@@ -598,6 +599,7 @@ function selectTile(index) {
       )
     );
   }
+
 
   // 加槓を成立させる
   function declareKakan() {
@@ -841,9 +843,9 @@ state.rinshanWin = false;
   npcSpeak("loseLines");
 }
     
-    const doraMessage = totalDora > 0
-      ? `ドラ${doraCount}枚・裏ドラ${uraDoraCount}枚`
-      : "ドラなし";
+  const doraMessage = totalDora > 0
+  ? `ドラ${doraCount}枚・裏ドラ${uraDoraCount}枚`
+  : "ドラなし";
 
     setMessage(
       `${winner === 0 ? "あなた" : "NPC"}の${tsumo ? "ツモ" : "ロン"}！ ${yaku.join("・") || "役なし"}。${doraMessage}。この局は終了です。`
