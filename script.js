@@ -64,8 +64,22 @@ function startGame() {
   Mahjong.sortHand(state.hands[0]);
   Mahjong.sortHand(state.hands[1]);
 
-  // 嶺上牌用に4枚を確保
-  state.rinshanTiles = state.wall.splice(-4);
+    // 王牌14枚を確保
+  state.deadWall = state.wall.splice(-14);
+
+  // ドラ表示牌と裏ドラ表示牌
+  // 位置：4, 6, 8, 10, 12
+  state.doraIndicators = [state.deadWall[4]];
+  state.uraDoraIndicators = [
+    state.deadWall[5],
+    state.deadWall[7],
+    state.deadWall[9],
+    state.deadWall[11],
+    state.deadWall[13]
+  ];
+
+  // カンの回数
+  state.kanCount = 0;
 
   state.discards = [[], []];
   state.melds = [[], []];
@@ -176,7 +190,8 @@ function updateRiichiButton() {
     !state.over &&
     !state.riichi[0] &&
     state.drawn !== null &&
-    state.rinshanTiles.length > 0
+    state.kanCount < 4 &&
+    state.wall.length > 0
   ) {
     if (canAnkan()) {
       const b = document.createElement("button");
@@ -306,8 +321,8 @@ function selectTile(index) {
     ).length;
 
     return count >= 3 &&
-      state.rinshanTiles &&
-      state.rinshanTiles.length > 0;
+      state.kanCount < 4 &&
+      state.wall.length > 0;
   }
 
   // ポン・大明槓を選択させる
@@ -431,19 +446,34 @@ function selectTile(index) {
     drawRinshanTile();
   }
 
+
   // カン成立後に嶺上牌を引く
   function drawRinshanTile() {
     if (
       state.over ||
-      !state.rinshanTiles ||
-      state.rinshanTiles.length === 0
+      state.kanCount >= 4 ||
+      state.wall.length === 0
     ) {
-      setMessage("嶺上牌がありません。");
+      setMessage("嶺上牌を引けません。");
       endGame();
       return;
     }
 
-    const tile = state.rinshanTiles.pop();
+    // 使用する嶺上牌の位置
+    const rinshanIndex = 3 - state.kanCount;
+    const tile = state.deadWall[rinshanIndex];
+
+    // 通常の山から1枚補充して王牌14枚を維持
+    state.deadWall[rinshanIndex] = state.wall.pop();
+
+    // カン回数を更新
+    state.kanCount++;
+
+    // 新しいドラ表示牌を公開
+    const newIndicatorIndex = 4 + state.kanCount * 2;
+    state.doraIndicators.push(
+      state.deadWall[newIndicatorIndex]
+    );
 
     state.hands[0].push(tile);
     state.drawn = tile;
@@ -452,6 +482,7 @@ function selectTile(index) {
 
     selected = null;
     state.turn = 0;
+    state.rinshanWin = false;
 
     render();
 
@@ -467,9 +498,9 @@ function selectTile(index) {
     );
 
     if (complete && yaku.length > 0) {
-  state.rinshanWin = true;
+      state.rinshanWin = true;
 
-  setMessage(
+      setMessage(
         `嶺上開花！ ${yaku.join("・")} でアガれます。`
       );
 
@@ -496,7 +527,8 @@ function selectTile(index) {
       state.over ||
       state.riichi[0] ||
       state.drawn === null ||
-      state.rinshanTiles.length === 0
+      state.kanCount >= 4 ||
+      state.wall.length === 0
     ) return false;
 
     const counts = Mahjong.counts(state.hands[0]);
@@ -769,7 +801,34 @@ if (winner === 0 && tsumo && state.rinshanWin) {
 }
 
 state.rinshanWin = false;
-    const basic = 2000 + yaku.length * 1000;
+        // 手牌と副露を合わせてドラを数える
+    const allWinningTiles = [
+      ...winningHand,
+      ...state.melds[winner].flatMap(meld => meld.tiles)
+    ];
+
+    // ドラ
+    const doraCount = Mahjong.countDora(
+      allWinningTiles,
+      state.doraIndicators
+    );
+
+    // リーチ成立者のみ裏ドラを確認
+    const uraDoraCount = state.riichi[winner]
+      ? Mahjong.countDora(
+          allWinningTiles,
+          state.uraDoraIndicators.slice(
+            0,
+            state.kanCount + 1
+          )
+        )
+      : 0;
+
+    const totalDora = doraCount + uraDoraCount;
+
+    // 現在の簡易点数計算にドラを加算
+    const hanCount = yaku.length + totalDora;
+    const basic = 2000 + hanCount * 1000;
     const gain = tsumo ? basic : basic * 2;
     state.scores[winner] += gain + state.riichiSticks * 1000;
     if (!tsumo) state.scores[loser] -= gain;
@@ -782,8 +841,13 @@ state.rinshanWin = false;
   npcSpeak("loseLines");
 }
     
-    setMessage(`${winner === 0 ? "あなた" : "NPC"}の${tsumo ? "ツモ" : "ロン"}！ ${yaku.join("・") || "役なし"}。この局は終了です。`);
-    showActions([{ label:"もう一局", action:startGame }]);
+    const doraMessage = totalDora > 0
+      ? `ドラ${doraCount}枚・裏ドラ${uraDoraCount}枚`
+      : "ドラなし";
+
+    setMessage(
+      `${winner === 0 ? "あなた" : "NPC"}の${tsumo ? "ツモ" : "ロン"}！ ${yaku.join("・") || "役なし"}。${doraMessage}。この局は終了です。`
+    );    showActions([{ label:"もう一局", action:startGame }]);
   }
   function endGame() {
     state.over = true;
@@ -817,6 +881,18 @@ state.rinshanWin = false;
   }
   function render() {
     $("wall-count").textContent = state.wall.length;
+        // ドラ表示牌を描画
+    const doraArea = $("dora-indicators");
+    doraArea.innerHTML = "";
+
+    state.doraIndicators.forEach(tile => {
+      const el = document.createElement("span");
+
+      el.className = `tile small ${Mahjong.color(tile)}`;
+      el.textContent = Mahjong.label(tile);
+
+      doraArea.appendChild(el);
+    });
     $("player-score").textContent = state.scores[0].toLocaleString("ja-JP");
     $("npc-score").textContent = state.scores[1].toLocaleString("ja-JP");
     $("hand-count").textContent = `${state.hands[0].length}枚`;
