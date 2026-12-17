@@ -139,45 +139,75 @@ if (
     }
   }
   function context(player) { return { riichi: state.riichi[player], seatWind: state.seatWinds[player], roundWind: state.roundWind }; }
-  function updateRiichiButton() {
-    const hand = state.hands[0];
-    const can = !state.riichi[0] &&
-  state.melds[0].length === 0 &&
-  state.scores[0] >= 1000 &&
-  hand.length === 14 &&
-  selected !== null &&
-  Mahjong.isTenpai(hand.filter((__, j) => j !== selected));
-    $("riichi-button").disabled = !can || state.over;
-const area = $("action-area");
+  
+  
+function updateRiichiButton() {
+  const hand = state.hands[0];
 
-// ツモアガリ可能なら、アクションボタンを消さない
-if (
-  state.turn === 0 &&
-  state.hands[0].length === 14 - state.melds[0].length * 3 &&
-  Mahjong.isComplete(state.hands[0], state.melds[0].length) &&
-  Mahjong.hasYaku(
-    state.hands[0],
-    context(0),
-    state.melds[0]
-  ).length > 0
-) {
-  return;
-}
+  const can = !state.riichi[0] &&
+    state.melds[0].length === 0 &&
+    state.scores[0] >= 1000 &&
+    hand.length === 14 &&
+    selected !== null &&
+    Mahjong.isTenpai(hand.filter((__, j) => j !== selected));
 
-area.innerHTML = "";
+  $("riichi-button").disabled = !can || state.over;
 
-if (
-  selected !== null &&
-  state.turn === 0 &&
-  !state.over &&
-  (!state.riichi[0] || state.hands[0][selected] === state.drawn)
-) {
+  const area = $("action-area");
+
+  // ツモアガリ可能なら、アクションボタンを消さない
+  if (
+    state.turn === 0 &&
+    hand.length === 14 - state.melds[0].length * 3 &&
+    Mahjong.isComplete(hand, state.melds[0].length) &&
+    Mahjong.hasYaku(
+      hand,
+      context(0),
+      state.melds[0]
+    ).length > 0
+  ) {
+    return;
+  }
+
+  area.innerHTML = "";
+
+  // カンは自分のツモ後に宣言できる
+  if (
+    state.turn === 0 &&
+    !state.over &&
+    !state.riichi[0] &&
+    state.drawn !== null &&
+    state.rinshanTiles.length > 0
+  ) {
+    if (canAnkan()) {
       const b = document.createElement("button");
-      b.textContent = "選んだ牌を捨てる";
-      b.addEventListener("click", () => discardSelected(false));
+      b.textContent = "暗槓";
+      b.addEventListener("click", declareAnkan);
+      area.appendChild(b);
+    }
+
+    if (canKakan()) {
+      const b = document.createElement("button");
+      b.textContent = "加槓";
+      b.addEventListener("click", declareKakan);
       area.appendChild(b);
     }
   }
+
+  // 選択した牌を捨てるボタン
+  if (
+    selected !== null &&
+    state.turn === 0 &&
+    !state.over &&
+    (!state.riichi[0] || hand[selected] === state.drawn)
+  ) {
+    const b = document.createElement("button");
+    b.textContent = "選んだ牌を捨てる";
+    b.addEventListener("click", () => discardSelected(false));
+    area.appendChild(b);
+  }
+}
+
   function declareRiichi() {
     if ($("riichi-button").disabled || selected === null) return;
     state.riichi[0] = true; state.scores[0] -= 1000; state.riichiSticks++;
@@ -374,6 +404,7 @@ function selectTile(index) {
       if (hand[i].id === tile.id) {
         calledTiles.push(hand.splice(i, 1)[0]);
 
+        state.rinshanWin = false;
         if (calledTiles.length === 3) break;
       }
     }
@@ -437,7 +468,9 @@ function selectTile(index) {
     );
 
     if (complete && yaku.length > 0) {
-      setMessage(
+  state.rinshanWin = true;
+
+  setMessage(
         `嶺上開花！ ${yaku.join("・")} でアガれます。`
       );
 
@@ -458,6 +491,118 @@ function selectTile(index) {
     updateRiichiButton();
   }
   
+  // 暗槓できるか判定
+  function canAnkan() {
+    if (
+      state.over ||
+      state.riichi[0] ||
+      state.drawn === null ||
+      state.rinshanTiles.length === 0
+    ) return false;
+
+    const counts = Mahjong.counts(state.hands[0]);
+
+    return [...counts.values()].some(count => count >= 4);
+  }
+
+
+  // 暗槓を成立させる
+  function declareAnkan() {
+    if (!canAnkan()) return;
+
+    const hand = state.hands[0];
+    const counts = Mahjong.counts(hand);
+
+    const target = [...counts.entries()].find(
+      ([id, count]) => count >= 4
+    );
+
+    if (!target) return;
+
+    const tileId = target[0];
+    const tiles = [];
+
+    for (let i = hand.length - 1; i >= 0; i--) {
+      if (hand[i].id === tileId) {
+        tiles.push(hand.splice(i, 1)[0]);
+
+        if (tiles.length === 4) break;
+      }
+    }
+
+    if (tiles.length !== 4) return;
+
+    state.melds[0].push({
+      type: "ankan",
+      tiles,
+      from: null,
+      calledTile: null
+    });
+
+    state.drawn = null;
+    selected = null;
+
+    setMessage(
+      `暗槓！ ${Mahjong.label(tiles[0])}を4枚揃えました。嶺上牌を引きます。`
+    );
+
+    render();
+    drawRinshanTile();
+  }
+
+
+  // 加槓できるか判定
+  function canKakan() {
+    if (
+      state.over ||
+      state.riichi[0] ||
+      state.drawn === null ||
+      state.rinshanTiles.length === 0
+    ) return false;
+
+    return state.melds[0].some(meld =>
+      meld.type === "pon" &&
+      state.hands[0].some(
+        tile => meld.tiles[0].id === tile.id
+      )
+    );
+  }
+
+  // 加槓を成立させる
+  function declareKakan() {
+    if (!canKakan()) return;
+
+    const hand = state.hands[0];
+
+    const meld = state.melds[0].find(m =>
+      m.type === "pon" &&
+      hand.some(tile => tile.id === m.tiles[0].id)
+    );
+
+    if (!meld) return;
+
+    const index = hand.findIndex(
+      tile => tile.id === meld.tiles[0].id
+    );
+
+    if (index === -1) return;
+
+    const addedTile = hand.splice(index, 1)[0];
+
+    meld.tiles.push(addedTile);
+    meld.type = "kakan";
+
+    state.drawn = null;
+    selected = null;
+
+    setMessage(
+      `加槓！ ${Mahjong.label(addedTile)}を追加しました。嶺上牌を引きます。`
+    );
+
+    render();
+    drawRinshanTile();
+  }
+
 // 副露を画面に表示
 function renderMelds() {
   const handArea = $("player-hand");
@@ -483,19 +628,24 @@ function renderMelds() {
     group.style.gap = "2px";
     group.style.alignItems = "center";
 
-    meld.tiles.forEach(tile => {
-      const el = document.createElement("span");
+meld.tiles.forEach((tile, index) => {
+  const el = document.createElement("span");
 
-      el.className = `tile small ${Mahjong.color(tile)}`;
-      el.textContent = Mahjong.label(tile);
+  // 暗槓は中央2枚を裏向きにする
+  if (meld.type === "ankan" && (index === 1 || index === 2)) {
+    el.className = "back-tile";
+  } else {
+    el.className = `tile small ${Mahjong.color(tile)}`;
+    el.textContent = Mahjong.label(tile);
+  }
 
-      // 鳴いた牌を枠で区別
-      if (tile === meld.calledTile) {
-        el.style.border = "2px solid #d49b32";
-      }
+  // 鳴いた牌を枠で区別
+  if (tile === meld.calledTile) {
+    el.style.border = "2px solid #d49b32";
+  }
 
-      group.appendChild(el);
-    });
+  group.appendChild(el);
+});
 
     area.appendChild(group);
   }
