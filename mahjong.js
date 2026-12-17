@@ -183,6 +183,61 @@ function hasYaku(hand14, context, melds = []) {
 
   return yaku;
 }
+  
+  // ドラ表示牌から次の牌を求める
+  function nextDora(tile) {
+    if (!tile) return null;
+
+    if (tile.kind === "number") {
+      const n = tile.n === 9 ? 1 : tile.n + 1;
+      return {
+        id: `${tile.suit}${n}`,
+        suit: tile.suit,
+        n,
+        kind: "number"
+      };
+    }
+
+    if (["東", "南", "西", "北"].includes(tile.honor)) {
+      const winds = ["東", "南", "西", "北"];
+      const index = winds.indexOf(tile.honor);
+
+      return {
+        id: winds[(index + 1) % 4],
+        honor: winds[(index + 1) % 4],
+        kind: "honor"
+      };
+    }
+
+    const dragons = ["白", "發", "中"];
+    const index = dragons.indexOf(tile.honor);
+
+    return {
+      id: dragons[(index + 1) % 3],
+      honor: dragons[(index + 1) % 3],
+      kind: "honor"
+    };
+  }
+
+  // 複数のドラ表示牌からドラ牌一覧を作る
+  function getDoraTiles(indicators) {
+    return indicators
+      .map(nextDora)
+      .filter(Boolean);
+  }
+
+  // 手牌に含まれるドラの枚数を数える
+  function countDora(tiles, indicators) {
+    const doraTiles = getDoraTiles(indicators);
+    let total = 0;
+
+    for (const dora of doraTiles) {
+      total += tiles.filter(tile => tile.id === dora.id).length;
+    }
+
+    return total;
+  }
+
   function shantenHintDiscard(hand14) {
     // 簡易AI用：打牌後テンパイなら最優先、次に受け入れ枚数の多い牌を残す。
     let best = 0, bestScore = -1;
@@ -207,6 +262,9 @@ window.Mahjong = {
   isTenpai,
   winningTiles,
   hasYaku,
+  nextDora,
+  getDoraTiles,
+  countDora,
   shantenHintDiscard,
   counts
 };
