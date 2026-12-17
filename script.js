@@ -154,8 +154,17 @@ function updateRiichiButton() {
   $("riichi-button").disabled = !can || state.over;
 
   const area = $("action-area");
-
-  // ツモアガリ可能なら、アクションボタンを消さない
+  
+console.log("=== カン判定チェック ===");
+console.log("自分のターン:", state.turn === 0);
+console.log("対局終了:", state.over);
+console.log("リーチ中:", state.riichi[0]);
+console.log("ツモ牌:", state.drawn);
+console.log("嶺上牌の残り:", state.rinshanTiles?.length);
+console.log("暗槓可能:", canAnkan());
+console.log("手牌の枚数:", state.hands[0].length);
+console.log("手牌の枚数内訳:", [...Mahjong.counts(state.hands[0])]);  // ツモアガリ可能なら、アクションボタンを消さない
+  
   if (
     state.turn === 0 &&
     hand.length === 14 - state.melds[0].length * 3 &&
