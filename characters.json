@@ -10,9 +10,9 @@
       "speechRate": 0.25,
       "drawSpeechRate": 0.25,
       "speechColor": {
-      "background": "#E8E3FF",
-      "text": "#312F52",
-      "border": "#322C7D"
+      "background": "#FFFFFF",
+      "text": "#000000",
+      "border": "#FFFFFF"
       },
       "greetings": [
         "お手並み拝見…あはっ、なんちゃって。",
