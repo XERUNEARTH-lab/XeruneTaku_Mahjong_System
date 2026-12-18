@@ -13,7 +13,12 @@
         <p class="eyebrow">ONE ON ONE MAHJONG</p>
         <h1>NPCと二人麻雀</h1>
       </div>
-      <button id="new-game" class="subtle-button">最初から</button>
+      <div class="topbar-actions">
+  <button id="new-game" class="subtle-button">最初から</button>
+  <button id="open-cpu-editor" class="create-cpu-button">
+    ＋ カスタムCPUを作成
+  </button>
+</div>
     </header>
 
     <section class="table">
@@ -73,6 +78,119 @@
       <p>対応役：リーチ・タンヤオ・役牌・嶺上開花／ポン・カン・ドラ</p>
       <p>二人対戦用に簡略化したルールです。一般的な四人打ちリーチ麻雀とは一部異なります。</p>
     </footer>
+    <!-- カスタムCPU作成ウィンドウ -->
+<dialog id="cpu-editor" class="cpu-editor">
+  <form id="cpu-form" class="cpu-form">
+
+    <div class="cpu-editor-header">
+      <h2>カスタムCPUを作成</h2>
+      <button type="button" id="close-cpu-editor" class="close-button">×</button>
+    </div>
+
+    <!-- プロフィール -->
+    <section class="editor-section">
+      <h3>プロフィール</h3>
+
+      <div class="cpu-preview">
+        <div id="cpu-icon-preview" class="cpu-icon-preview">？</div>
+        <div>
+          <strong id="cpu-name-preview">新しいCPU</strong>
+          <small>アイコンプレビュー</small>
+        </div>
+      </div>
+
+      <label for="cpu-name">名前</label>
+      <input
+        type="text"
+        id="cpu-name"
+        maxlength="20"
+        placeholder="CPUの名前"
+        required
+      >
+
+      <label for="cpu-color-code">アイコンカラー</label>
+      <div class="color-picker-row">
+        <input type="color" id="cpu-color-picker" value="#7397B5">
+        <input
+          type="text"
+          id="cpu-color-code"
+          value="#7397B5"
+          maxlength="7"
+          placeholder="#7397B5"
+        >
+      </div>
+
+      <div class="color-palette">
+        <button type="button" data-color="#7397B5" style="background:#7397B5"></button>
+        <button type="button" data-color="#C47B83" style="background:#C47B83"></button>
+        <button type="button" data-color="#8B9C70" style="background:#8B9C70"></button>
+        <button type="button" data-color="#B69BCE" style="background:#B69BCE"></button>
+        <button type="button" data-color="#D49D59" style="background:#D49D59"></button>
+        <button type="button" data-color="#555B70" style="background:#555B70"></button>
+      </div>
+    </section>
+
+    <!-- セリフ -->
+    <section class="editor-section">
+      <h3>セリフ設定</h3>
+      <p class="editor-description">
+        改行することで、セリフを複数登録できます。
+      </p>
+
+      <label for="cpu-greetings">挨拶</label>
+      <textarea id="cpu-greetings" placeholder="よろしくお願いします！&#10;今日は負けませんよ。"></textarea>
+
+      <label for="cpu-draw-lines">ツモ</label>
+      <textarea id="cpu-draw-lines" placeholder="さて、何を引いたかな。"></textarea>
+
+      <label for="cpu-discard-lines">打牌</label>
+      <textarea id="cpu-discard-lines" placeholder="これはいらないですね。"></textarea>
+
+      <label for="cpu-riichi-lines">リーチ宣言</label>
+      <textarea id="cpu-riichi-lines" placeholder="リーチ！&#10;勝負に出ます。"></textarea>
+
+      <label for="cpu-win-lines">勝利</label>
+      <textarea id="cpu-win-lines" placeholder="やりました！"></textarea>
+
+      <label for="cpu-lose-lines">敗北</label>
+      <textarea id="cpu-lose-lines" placeholder="参りました……。"></textarea>
+
+      <label for="cpu-draw-end-lines">流局</label>
+      <textarea id="cpu-draw-end-lines" placeholder="なかなか難しかったですね。"></textarea>
+    </section>
+
+    <!-- 催促 -->
+    <section class="editor-section">
+      <h3>催促セリフ</h3>
+
+      <label class="checkbox-label">
+        <input type="checkbox" id="cpu-reminder-enabled">
+        催促機能を有効にする
+      </label>
+
+      <div id="cpu-reminder-area" class="reminder-area" hidden>
+        <p class="editor-description">
+          20秒間操作がなかった場合に表示するセリフです。
+        </p>
+
+        <textarea
+          id="cpu-reminder-lines"
+          placeholder="まだ考えているんですか？&#10;ゆっくり考えてくださいね。"
+        ></textarea>
+      </div>
+    </section>
+
+    <div class="cpu-editor-footer">
+      <button type="button" id="cancel-cpu-editor" class="subtle-button">
+        キャンセル
+      </button>
+      <button type="submit" class="create-cpu-button">
+        CPUを保存
+      </button>
+    </div>
+
+  </form>
+</dialog>
   </main>
   <script src="mahjong.js"></script>
   <script src="script.js"></script>
