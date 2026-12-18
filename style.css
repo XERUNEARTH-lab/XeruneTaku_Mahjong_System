@@ -144,4 +144,202 @@ footer { color:#aebdb3; font-size:11px; line-height:1.6; text-align:center; padd
     height: 39px;
     font-size: 17px;
   }
+  /* ヘッダーのボタン */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.create-cpu-button {
+  color: #fff;
+  background: #426b91;
+  border: 1px solid #7195b5;
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+/* CPU作成ウィンドウ */
+.cpu-editor {
+  width: min(600px, 94vw);
+  max-height: 90vh;
+  padding: 0;
+  border: 1px solid #52665a;
+  border-radius: 14px;
+  background: #17251e;
+  color: #f5f2e9;
+}
+
+.cpu-editor::backdrop {
+  background: #000b;
+}
+
+.cpu-form {
+  padding: 20px;
+  overflow-y: auto;
+  max-height: 90vh;
+}
+
+.cpu-editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.cpu-editor-header h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.close-button {
+  color: #eee;
+  background: transparent;
+  border: 0;
+  font-size: 28px;
+}
+
+.editor-section {
+  padding: 16px 0;
+  border-top: 1px solid #405449;
+}
+
+.editor-section h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.editor-section label {
+  display: block;
+  margin: 14px 0 6px;
+  font-size: 13px;
+  color: #d4e1d7;
+}
+
+.editor-description {
+  color: #aebdb3;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.cpu-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 16px;
+  background: #26372f;
+  border-radius: 10px;
+}
+
+.cpu-preview small {
+  display: block;
+  margin-top: 4px;
+  color: #aebdb3;
+  font-size: 11px;
+}
+
+.cpu-icon-preview {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #7397B5;
+  color: #fff;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.cpu-editor input[type="text"],
+.cpu-editor textarea {
+  width: 100%;
+  padding: 10px;
+  color: #f5f2e9;
+  background: #26372f;
+  border: 1px solid #52665a;
+  border-radius: 7px;
+  font: inherit;
+}
+
+.cpu-editor textarea {
+  min-height: 85px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.color-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.color-picker-row input[type="color"] {
+  width: 48px;
+  height: 42px;
+  padding: 2px;
+  background: #26372f;
+  border: 1px solid #52665a;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.color-palette {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.color-palette button {
+  width: 30px;
+  height: 30px;
+  border: 2px solid #ffffff88;
+  border-radius: 50%;
+}
+
+.checkbox-label {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.checkbox-label input {
+  width: 18px;
+  height: 18px;
+}
+
+.reminder-area[hidden] {
+  display: none;
+}
+
+.cpu-editor-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid #405449;
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .topbar-actions {
+    justify-content: flex-end;
+  }
+
+  .topbar-actions button {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .cpu-form {
+    padding: 15px;
+  }
+}
 }
