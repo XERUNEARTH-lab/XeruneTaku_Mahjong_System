@@ -910,6 +910,208 @@ renderTiles($("player-hand"), state.hands[0], false, !state.over && state.turn =
     renderTiles($("npc-discards"), state.discards[1], true);
     updateRiichiButton();
   }
+  // ========================================
+// カスタムCPU作成機能
+// ========================================
+
+const customCpuStorageKey = "xerune-custom-cpus";
+
+const cpuSpeechFields = [
+  ["greetings", "cpu-greetings"],
+  ["drawLines", "cpu-draw-lines"],
+  ["discardLines", "cpu-discard-lines"],
+  ["riichiLines", "cpu-riichi-lines"],
+  ["winLines", "cpu-win-lines"],
+  ["loseLines", "cpu-lose-lines"],
+  ["drawEndLines", "cpu-draw-end-lines"]
+];
+
+const cpuEditor = $("cpu-editor");
+const cpuForm = $("cpu-form");
+const cpuNameInput = $("cpu-name");
+const cpuColorPicker = $("cpu-color-picker");
+const cpuColorCode = $("cpu-color-code");
+const cpuIconPreview = $("cpu-icon-preview");
+const cpuNamePreview = $("cpu-name-preview");
+const reminderEnabled = $("cpu-reminder-enabled");
+const reminderArea = $("cpu-reminder-area");
+
+// セリフ欄の改行を配列に変換
+function parseCpuLines(text) {
+  return text
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(line => line.length > 0);
+}
+
+// 名前・アイコンのプレビュー
+function updateCpuPreview() {
+  const name = cpuNameInput.value.trim();
+
+  cpuNamePreview.textContent = name || "新しいCPU";
+  cpuIconPreview.textContent = name
+    ? Array.from(name)[0]
+    : "？";
+}
+
+// カラーのプレビュー
+function updateCpuColor(color) {
+  cpuIconPreview.style.backgroundColor = color;
+  cpuColorPicker.value = color;
+  cpuColorCode.value = color;
+}
+
+// 作成ウィンドウを開く
+function openCpuEditor() {
+  cpuForm.reset();
+
+  cpuNameInput.value = "";
+  cpuColorPicker.value = "#7397B5";
+  cpuColorCode.value = "#7397B5";
+
+  updateCpuPreview();
+  updateCpuColor("#7397B5");
+
+  reminderArea.hidden = true;
+
+  cpuEditor.showModal();
+}
+
+// 作成ウィンドウを閉じる
+function closeCpuEditor() {
+  cpuEditor.close();
+}
+
+// 名前入力
+cpuNameInput.addEventListener("input", updateCpuPreview);
+
+// カラーパレット
+document.querySelectorAll(".color-palette button").forEach(button => {
+  button.addEventListener("click", () => {
+    updateCpuColor(button.dataset.color);
+  });
+});
+
+// カラーピッカー
+cpuColorPicker.addEventListener("input", () => {
+  updateCpuColor(cpuColorPicker.value);
+});
+
+// カラーコード入力
+cpuColorCode.addEventListener("input", () => {
+  const color = cpuColorCode.value.trim();
+
+  if (/^#[0-9a-fA-F]{6}$/.test(color)) {
+    cpuColorPicker.value = color;
+    cpuIconPreview.style.backgroundColor = color;
+  }
+});
+
+// 催促機能のON/OFF
+reminderEnabled.addEventListener("change", () => {
+  reminderArea.hidden = !reminderEnabled.checked;
+});
+
+// 保存済みCPUを読み込む
+function getCustomCpus() {
+  try {
+    return JSON.parse(
+      localStorage.getItem(customCpuStorageKey) || "[]"
+    );
+  } catch (error) {
+    console.error("カスタムCPUデータの読み込みエラー:", error);
+    return [];
+  }
+}
+
+// CPUを保存
+function saveCustomCpu(event) {
+  event.preventDefault();
+
+  const name = cpuNameInput.value.trim();
+  const color = cpuColorCode.value.trim();
+
+  if (!name) {
+    alert("CPUの名前を入力してください。");
+    return;
+  }
+
+  if (!/^#[0-9a-fA-F]{6}$/.test(color)) {
+    alert("正しいカラーコードを入力してください。");
+    return;
+  }
+
+  const cpu = {
+    id: "custom_" + Date.now(),
+
+    name: name,
+    icon: Array.from(name)[0],
+
+    description: "ユーザーが作成したカスタムCPU",
+    personality: "custom",
+    ai: "simple",
+
+    speechRate: 0.25,
+    drawSpeechRate: 0.25,
+
+    speechColor: {
+      background: color,
+      text: "#20251f",
+      border: color
+    },
+
+    reminderEnabled: reminderEnabled.checked,
+    reminderLines: parseCpuLines(
+      $("cpu-reminder-lines").value
+    ),
+
+    reminderDelay: 20
+  };
+
+  // 状況別セリフを登録
+  for (const [key, inputId] of cpuSpeechFields) {
+    cpu[key] = parseCpuLines($(inputId).value);
+  }
+
+  const cpus = getCustomCpus();
+  cpus.push(cpu);
+
+  try {
+    localStorage.setItem(
+      customCpuStorageKey,
+      JSON.stringify(cpus)
+    );
+  } catch (error) {
+    console.error("カスタムCPUの保存エラー:", error);
+    alert("CPUを保存できませんでした。");
+    return;
+  }
+
+  alert(`「${name}」を保存しました！`);
+
+  closeCpuEditor();
+}
+
+// ボタン操作
+$("open-cpu-editor").addEventListener(
+  "click",
+  openCpuEditor
+);
+
+$("close-cpu-editor").addEventListener(
+  "click",
+  closeCpuEditor
+);
+
+$("cancel-cpu-editor").addEventListener(
+  "click",
+  closeCpuEditor
+);
+
+cpuForm.addEventListener(
+  "submit",
+  saveCustomCpu
+);
 $("riichi-button").addEventListener("click", declareRiichi);
 $("new-game").addEventListener("click", startGame);
 
